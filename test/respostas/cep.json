@@ -1,0 +1,20 @@
+{
+    "cep": "90010000",
+    "state": "RS",
+    "city": "Porto Alegre",
+    "neighborhood": "Centro Histórico",
+    "street": "Rua Siqueira Campos",
+    "service": "open-cep",
+    "ibge": {
+        "city": "4314902",
+        "state": "43"
+    },
+    "timezoneName": "America/Sao_Paulo",
+    "location": {
+        "type": "Point",
+        "coordinates": {
+            "longitude": "-51.23019",
+            "latitude": "-30.03283"
+        }
+    }
+}

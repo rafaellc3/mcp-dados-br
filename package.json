@@ -1,0 +1,48 @@
+{
+  "name": "mcp-dados-br",
+  "version": "0.1.0",
+  "description": "Servidor MCP com dados públicos do Brasil: CNPJ (inclusive alfanumérico), CEP, feriados, dias úteis, domínios .br e taxas.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "brasil",
+    "cnpj",
+    "cep",
+    "feriados",
+    "dias-uteis",
+    "claude"
+  ],
+  "author": "Rafael Carvalho",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rafaellc3/mcp-dados-br.git"
+  },
+  "homepage": "https://github.com/rafaellc3/mcp-dados-br#readme",
+  "type": "module",
+  "bin": {
+    "mcp-dados-br": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "inspector": "npm run build && npx @modelcontextprotocol/inspector node dist/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.4.0",
+    "@types/node": "^22.20.7",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
