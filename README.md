@@ -47,7 +47,7 @@ sequenceDiagram
     IA-->>Você: "Vence na sexta, 08/01/2027."
 ```
 
-O servidor roda na sua máquina (transporte stdio), aberto pelo próprio assistente. Nada é gravado em disco.
+Por padrão o servidor roda na sua máquina (transporte stdio), aberto pelo próprio assistente. Para usar de qualquer aparelho, há o [modo remoto](#modo-remoto), por HTTP e protegido por chave. Nos dois modos nada é gravado em disco.
 
 ## Instalação
 
@@ -81,6 +81,44 @@ claude mcp add dados-br -- node /caminho/para/mcp-dados-br/dist/index.js
 
 Para testar as ferramentas sem assistente, use o MCP Inspector: `npm run inspector`.
 
+## Modo remoto
+
+O mesmo servidor atende por HTTP (transporte Streamable HTTP), para ficar num servidor seu e ser usado do Claude na web, no celular ou em mais de um computador. As ferramentas e as respostas são as mesmas do modo local.
+
+```bash
+export MCP_DADOS_BR_CHAVE="$(openssl rand -hex 32)"   # guarde: é a senha do servidor
+node dist/http.js
+# mcp-dados-br pronto (http) em http://127.0.0.1:8787/mcp
+```
+
+| Variável | Padrão | Para quê |
+| --- | --- | --- |
+| `MCP_DADOS_BR_CHAVE` | (obrigatória) | Chave de acesso, com 32 caracteres ou mais. Sem ela o servidor não sobe. |
+| `MCP_DADOS_BR_PORTA` | `8787` | Porta local. |
+| `MCP_DADOS_BR_ENDERECO` | `127.0.0.1` | Onde escuta. O padrão aceita só a própria máquina. |
+| `MCP_DADOS_BR_LIMITE_POR_MINUTO` | `60` | Pedidos por minuto aceitos de cada endereço. |
+| `MCP_DADOS_BR_HOSTS` | (qualquer) | Nomes de host aceitos, separados por vírgula. Vale informar o nome público. |
+
+O servidor escuta só em `127.0.0.1` e não fala HTTPS. O endereço público fica por conta de um túnel na frente, que entrega o HTTPS sem abrir porta na máquina: [Tailscale Funnel](https://tailscale.com/kb/1223/funnel) (`tailscale funnel 8787`) ou [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/).
+
+**Claude Code:**
+
+```bash
+claude mcp add --transport http dados-br https://seu-endereco/mcp \
+  --header "Authorization: Bearer SUA_CHAVE"
+```
+
+**Claude (web, desktop e celular):** em Conectores, adicione um conector personalizado com o endereço `https://seu-endereco/mcp` e informe a chave como chave de API, enviada no cabeçalho `Authorization` com o valor `Bearer SUA_CHAVE`.
+
+O que o modo remoto faz além de atender:
+
+- **Chave obrigatória.** Aceita em `Authorization: Bearer` ou `X-API-Key`, comparada em tempo constante. Pedido sem a chave certa recebe 401 e não chega às ferramentas.
+- **Limite por minuto.** Conta também as tentativas recusadas, para frear quem tenta adivinhar a chave. Quem passa do limite recebe 429 com o tempo de espera.
+- **Registro sem conteúdo.** Uma linha por pedido na saída de erro, com hora, caminho, status, duração e endereço de origem. A chave e o que foi consultado não são registrados.
+- **Corpo limitado** a 256 KiB e `GET /saude` para monitorar, que devolve só a versão.
+
+A chave é uma só, para uso pessoal ou de uma equipe pequena. Para vários usuários com login próprio, o caminho é OAuth, que este servidor ainda não tem.
+
 ## Decisões e cuidados
 
 - **CNPJ alfanumérico.** A partir de julho de 2026 a Receita emite CNPJ com letras nas 12 primeiras posições. A validação segue o [manual oficial](https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/documentos-tecnicos/cnpj): cada caractere vale o código ASCII menos 48, com pesos de 2 a 9 e módulo 11. O teste usa o exemplo do próprio manual (`12.ABC.345/01DE-35`).
@@ -99,13 +137,13 @@ npm run typecheck
 npm run build
 ```
 
-Os testes do servidor sobem cliente e servidor MCP em memória e chamam as ferramentas como um assistente faria. Nas respostas gravadas, os nomes de sócios foram trocados por nomes fictícios.
+Os testes do servidor sobem cliente e servidor MCP em memória e chamam as ferramentas como um assistente faria. Os do modo remoto sobem o servidor HTTP numa porta livre e conferem a chave, o limite e o registro. Nas respostas gravadas, os nomes de sócios foram trocados por nomes fictícios.
 
 A especificação está em [`docs/especificacao.md`](docs/especificacao.md).
 
 ## English
 
-`mcp-dados-br` is an MCP server that gives AI assistants access to Brazilian public data: company lookup by CNPJ (including the new alphanumeric CNPJ format introduced in July 2026, validated per the official Receita Federal algorithm), postal codes (CEP), national and state holidays, business-day deadline math, `.br` domain availability, and the Selic, CDI and IPCA rates. Built with the MCP TypeScript SDK v2 over stdio. It needs no API keys and keeps no data on disk. Tool names and outputs are in Portuguese, since the data and its users are Brazilian.
+`mcp-dados-br` is an MCP server that gives AI assistants access to Brazilian public data: company lookup by CNPJ (including the new alphanumeric CNPJ format introduced in July 2026, validated per the official Receita Federal algorithm), postal codes (CEP), national and state holidays, business-day deadline math, `.br` domain availability, and the Selic, CDI and IPCA rates. Built with the MCP TypeScript SDK v2; runs over stdio or as a remote server over Streamable HTTP with a required access key and rate limiting. It needs no API keys and keeps no data on disk. Tool names and outputs are in Portuguese, since the data and its users are Brazilian.
 
 ## Licença
 
