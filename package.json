@@ -21,7 +21,8 @@
   "homepage": "https://github.com/rafaellc3/mcp-dados-br#readme",
   "type": "module",
   "bin": {
-    "mcp-dados-br": "dist/index.js"
+    "mcp-dados-br": "dist/index.js",
+    "mcp-dados-br-http": "dist/http.js"
   },
   "files": [
     "dist"
@@ -33,7 +34,8 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "inspector": "npm run build && npx @modelcontextprotocol/inspector node dist/index.js"
+    "inspector": "npm run build && npx @modelcontextprotocol/inspector node dist/index.js",
+    "http": "npm run build && node dist/http.js"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.4.0",
